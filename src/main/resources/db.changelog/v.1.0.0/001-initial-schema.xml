@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="1" author="your_name">
+        <!-- Counterparties table -->
+        <createTable tableName="counterparties">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(20)"/>
+            <column name="tax_id" type="VARCHAR(12)">
+                <constraints unique="true"/>
+            </column>
+            <column name="legal_address" type="TEXT"/>
+            <column name="phone" type="VARCHAR(20)"/>
+            <column name="email" type="VARCHAR(100)"/>
+            <column name="status" type="VARCHAR(10)" defaultValue="active"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <!-- Products table -->
+        <createTable tableName="products">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="VARCHAR(100)"/>
+            <column name="article" type="VARCHAR(50)">
+                <constraints unique="true"/>
+            </column>
+            <column name="unit_of_measure" type="VARCHAR(20)" defaultValue="pcs"/>
+            <column name="purchase_price" type="DECIMAL(15,2)"/>
+            <column name="sale_price" type="DECIMAL(15,2)"/>
+            <column name="min_stock" type="INTEGER"/>
+            <column name="description" type="TEXT"/>
+        </createTable>
+
+        <!-- Employees table -->
+        <createTable tableName="employees">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="middle_name" type="VARCHAR(100)"/>
+            <column name="position" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="department" type="VARCHAR(100)"/>
+            <column name="hire_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="salary" type="DECIMAL(10,2)"/>
+            <column name="status" type="VARCHAR(10)" defaultValue="working"/>
+        </createTable>
+
+        <!-- Warehouses table -->
+        <createTable tableName="warehouses">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="capacity" type="DECIMAL(10,2)"/>
+            <column name="manager_id" type="INTEGER"/>
+            <column name="phone" type="VARCHAR(20)"/>
+        </createTable>
+
+        <!-- Document headers table -->
+        <createTable tableName="document_headers">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="document_type" type="VARCHAR(20)"/>
+            <column name="document_number" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_date" type="DATE" defaultValueComputed="CURRENT_DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="warehouse_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="counterparty_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="responsible_employee_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_amount" type="DECIMAL(15,2)"/>
+            <column name="status" type="VARCHAR(15)" defaultValue="draft"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <!-- Document lines table -->
+        <createTable tableName="document_lines">
+            <column name="document_id" type="INTEGER">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="line_number" type="INTEGER">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="DECIMAL(10,3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="unit_price" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="line_amount" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="batch_number" type="VARCHAR(50)"/>
+            <column name="expiry_date" type="DATE"/>
+        </createTable>
+
+        <!-- Stock balances table -->
+        <createTable tableName="stock_balances">
+            <column name="warehouse_id" type="INTEGER">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="INTEGER">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="current_quantity" type="DECIMAL(12,3)" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reserved_quantity" type="DECIMAL(12,3)" defaultValue="0"/>
+            <column name="last_movement_date" type="DATE"/>
+            <column name="last_document_id" type="INTEGER"/>
+        </createTable>
+
+        <!-- Price history table -->
+        <createTable tableName="price_history">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="old_price" type="DECIMAL(15,2)"/>
+            <column name="new_price" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="change_date" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="employee_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(255)"/>
+        </createTable>
+
+        <!-- User accounts table -->
+        <createTable tableName="user_accounts">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="employee_id" type="INTEGER">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="password_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role" type="VARCHAR(20)"/>
+            <column name="last_login" type="TIMESTAMP"/>
+            <column name="is_active" type="BOOLEAN" defaultValue="true"/>
+        </createTable>
+
+        <!-- Audit log table -->
+        <createTable tableName="audit_log">
+            <column name="id" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action_time" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="table_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="record_id" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action_type" type="VARCHAR(10)"/>
+            <column name="old_values" type="JSON"/>
+            <column name="new_values" type="JSON"/>
+            <column name="ip_address" type="VARCHAR(45)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="your_name">
+        <!-- Foreign key constraints -->
+        <addForeignKeyConstraint
+                baseTableName="warehouses"
+                baseColumnNames="manager_id"
+                referencedTableName="employees"
+                referencedColumnNames="id"
+                constraintName="fk_warehouses_manager"/>
+
+        <addForeignKeyConstraint
+                baseTableName="document_headers"
+                baseColumnNames="warehouse_id"
+                referencedTableName="warehouses"
+                referencedColumnNames="id"
+                constraintName="fk_document_headers_warehouse"/>
+
+        <addForeignKeyConstraint
+                baseTableName="document_headers"
+                baseColumnNames="counterparty_id"
+                referencedTableName="counterparties"
+                referencedColumnNames="id"
+                constraintName="fk_document_headers_counterparty"/>
+
+        <addForeignKeyConstraint
+                baseTableName="document_headers"
+                baseColumnNames="responsible_employee_id"
+                referencedTableName="employees"
+                referencedColumnNames="id"
+                constraintName="fk_document_headers_responsible"/>
+
+        <addForeignKeyConstraint
+                baseTableName="document_lines"
+                baseColumnNames="document_id"
+                referencedTableName="document_headers"
+                referencedColumnNames="id"
+                constraintName="fk_document_lines_document"/>
+
+        <addForeignKeyConstraint
+                baseTableName="document_lines"
+                baseColumnNames="product_id"
+                referencedTableName="products"
+                referencedColumnNames="id"
+                constraintName="fk_document_lines_product"/>
+
+        <addForeignKeyConstraint
+                baseTableName="stock_balances"
+                baseColumnNames="warehouse_id"
+                referencedTableName="warehouses"
+                referencedColumnNames="id"
+                constraintName="fk_stock_balances_warehouse"/>
+
+        <addForeignKeyConstraint
+                baseTableName="stock_balances"
+                baseColumnNames="product_id"
+                referencedTableName="products"
+                referencedColumnNames="id"
+                constraintName="fk_stock_balances_product"/>
+
+        <addForeignKeyConstraint
+                baseTableName="stock_balances"
+                baseColumnNames="last_document_id"
+                referencedTableName="document_headers"
+                referencedColumnNames="id"
+                constraintName="fk_stock_balances_document"/>
+
+        <addForeignKeyConstraint
+                baseTableName="price_history"
+                baseColumnNames="product_id"
+                referencedTableName="products"
+                referencedColumnNames="id"
+                constraintName="fk_price_history_product"/>
+
+        <addForeignKeyConstraint
+                baseTableName="price_history"
+                baseColumnNames="employee_id"
+                referencedTableName="employees"
+                referencedColumnNames="id"
+                constraintName="fk_price_history_employee"/>
+
+        <addForeignKeyConstraint
+                baseTableName="user_accounts"
+                baseColumnNames="employee_id"
+                referencedTableName="employees"
+                referencedColumnNames="id"
+                constraintName="fk_user_accounts_employee"/>
+
+        <addForeignKeyConstraint
+                baseTableName="audit_log"
+                baseColumnNames="user_id"
+                referencedTableName="user_accounts"
+                referencedColumnNames="id"
+                constraintName="fk_audit_log_user"/>
+    </changeSet>
+
+    <changeSet id="3" author="your_name">
+        <!-- Indexes -->
+        <createIndex tableName="counterparties" indexName="idx_counterparties_tax_id">
+            <column name="tax_id"/>
+        </createIndex>
+
+        <createIndex tableName="products" indexName="idx_products_article">
+            <column name="article"/>
+        </createIndex>
+
+        <createIndex tableName="products" indexName="idx_products_category">
+            <column name="category"/>
+        </createIndex>
+
+        <createIndex tableName="employees" indexName="idx_employees_department">
+            <column name="department"/>
+        </createIndex>
+
+        <createIndex tableName="document_headers" indexName="idx_doc_headers_date">
+            <column name="document_date"/>
+        </createIndex>
+
+        <createIndex tableName="document_headers" indexName="idx_doc_headers_status">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex tableName="stock_balances" indexName="idx_stock_balances_product">
+            <column name="product_id"/>
+        </createIndex>
+
+        <createIndex tableName="price_history" indexName="idx_price_history_date">
+            <column name="change_date"/>
+        </createIndex>
+
+        <createIndex tableName="user_accounts" indexName="idx_user_accounts_username">
+            <column name="username"/>
+        </createIndex>
+
+        <createIndex tableName="audit_log" indexName="idx_audit_log_time">
+            <column name="action_time"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
